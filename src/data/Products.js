@@ -2,6 +2,7 @@ import hpLaptop from "../assets/products/HP Laptop.jpeg";
 import iphone14 from "../assets/products/iPhone 14.jpeg";
 import sonyHeadphones from "../assets/products/Sony Headphones.jpeg";
 import smartwatch from "../assets/products/Smart Watch.jpeg";
+import earbuds from "../assets/products/earbuds.jpeg";
 
 const Products = [
   {
@@ -36,6 +37,14 @@ const Products = [
     category: "Watch",
     description: "Track fitness, calls, and notifications on your wrist."
   },
+  {
+  id: 5,
+  name: "earbuds",
+  price: 5000,
+  image: earbuds,
+  category: "Headphone",
+  description: "Premium Wireless Earbuds – Immersive Sound, Elevated"
+}
 ];
 
 export default Products;
