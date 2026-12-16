@@ -1,13 +1,18 @@
 import "./Home.css";
 import ProductCard from "../components/ProductCard";
 import initialProducts from "../data/Products";
-import { useState } from "react";
+import { useState , useEffect } from "react";
 
 function Home() {
-  const [products, setProducts] = useState(initialProducts);
+  const [products, setProducts] = useState(() => {
+    const saved = localStorage.getItem("products");
+    return saved ? JSON.parse(saved) : initialProducts;
+  });
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [showForm, setShowForm] = useState(false);
+  const [showRemoveForm, setShowRemoveForm] = useState(false);
+  const [selectedProductId, setSelectedProductId] = useState("");
   const [newProduct, setNewProduct] = useState({
     name: "",
     price: "",
@@ -16,15 +21,24 @@ function Home() {
     image: null,
   });
 
+  // save to local storage whenever product changes
+  useEffect(() => {
+    localStorage.setItem("products",JSON.stringify(products));
+  },[products]);
+
   const existingCategories = [...new Set(products.map((p) => p.category))];
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      setNewProduct({ ...newProduct, image: URL.createObjectURL(file) });
+      const reader = new FileReader();
+      reader.onloadend = () => {
+      setNewProduct({ ...newProduct, image: reader.result });
+      };
+      reader.readAsDataURL(file);
     }
   };
-
+ 
   const handleCategoryChange = (e) => {
     const value = e.target.value;
     setNewProduct({ ...newProduct, category: value === "__new__" ? "" : value });
@@ -43,6 +57,13 @@ function Home() {
     setProducts([...products, productToAdd]);
     setNewProduct({ name: "", price: "", category: "", description: "", image: null });
     setShowForm(false);
+  };
+
+  const handleRemoveProduct = (e) => {
+    e.preventDefault();
+    setProducts(products.filter((product) => product.id !== Number(selectedProductId)));
+    setSelectedProductId("");
+    setShowRemoveForm(false);
   };
 
   const filteredProducts = products.filter((product) => {
@@ -69,9 +90,15 @@ function Home() {
         smartwatches, and accessories at the best prices.
       </p>
 
-      <button onClick={() => setShowForm(!showForm)}>
-        {showForm ? "Cancel" : "+ Add Product"}
-      </button>
+      <div className="admin-actions">
+        <button onClick={() => { setShowForm(!showForm); setShowRemoveForm(false); }}>
+          {showForm ? "Cancel" : "+ Add Product"}
+        </button>
+
+        <button onClick={() => { setShowRemoveForm(!showRemoveForm); setShowForm(false); }}>
+          {showRemoveForm ? "Cancel" : "- Remove Product"}
+        </button>
+      </div>
 
       {showForm && (
         <form onSubmit={handleAddProduct} className="add-product-form">
@@ -131,6 +158,27 @@ function Home() {
           <input type="file" accept="image/*" onChange={handleImageChange} required />
 
           <button type="submit">Add</button>
+        </form>
+      )}
+
+      {showRemoveForm && (
+        <form onSubmit={handleRemoveProduct} className="remove-product-form">
+          <select
+            value={selectedProductId}
+            onChange={(e) => setSelectedProductId(e.target.value)}
+            required
+          >
+            <option value="" disabled>
+              Select product to remove
+            </option>
+            {products.map((product) => (
+              <option key={product.id} value={product.id}>
+                {product.name} — ₹{product.price.toLocaleString()}
+              </option>
+            ))}
+          </select>
+
+          <button type="submit">Remove</button>
         </form>
       )}
 

@@ -21,9 +21,12 @@ function ProductCard({ product }) {
 
       <p>₹{product.price.toLocaleString()}</p>
 
+    <div className="card-actions">
       <button onClick={() => addToCart(product)}>
         Add to Cart
       </button>
+
+    </div>
     </div>
   );
 }

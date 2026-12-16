@@ -89,3 +89,10 @@
   background: white;
   transition: transform 0.3s ease, box-shadow 0.3s;
 }
+
+.admin-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
